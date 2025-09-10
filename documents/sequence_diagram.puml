@@ -1,0 +1,58 @@
+@startuml Fake News Detector - Sequence Diagram
+
+title Fake News Detector - News Analysis Process
+
+actor User
+participant "Streamlit App" as App
+participant "FakeNewsDetector" as Detector
+participant "BERT Model" as Model
+participant "Tokenizer" as Tokenizer
+participant "Label Encoder" as Encoder
+participant "Model Cache" as Cache
+
+User -> App: Enter news text
+activate App
+
+App -> Detector: predict_news(text)
+activate Detector
+
+Detector -> Tokenizer: tokenize(text, max_length=256)
+activate Tokenizer
+Tokenizer --> Detector: encoded_input
+deactivate Tokenizer
+
+Detector -> Model: forward(encoded_input)
+activate Model
+Model --> Detector: logits
+deactivate Model
+
+Detector -> Detector: softmax(logits)
+Detector -> Detector: argmax(probabilities)
+
+Detector -> Encoder: inverse_transform(predicted_class)
+activate Encoder
+Encoder --> Detector: label
+deactivate Encoder
+
+Detector -> Detector: calculate_confidence()
+
+Detector --> App: prediction, confidence
+deactivate Detector
+
+App -> Cache: store_result(prediction)
+activate Cache
+Cache --> App: stored
+deactivate Cache
+
+App --> User: Display results with confidence
+deactivate App
+
+note over User, Cache
+    Results include:
+    - Prediction (Real/Fake)
+    - Confidence score
+    - Visual indicators
+    - Additional notes
+end note
+
+@enduml 
